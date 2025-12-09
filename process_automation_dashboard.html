@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Process Automation Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
+      padding: 32px;
+      font-family: 'Outfit', -apple-system, sans-serif;
+      color: #1a1a2e;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+      color: #1a1a2e;
+    }
+    h1 span {
+      color: #e94560;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 16px;
+      margin-bottom: 48px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .stat-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: 'Space Mono', monospace;
+    }
+    .stat-label {
+      color: #64748b;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .filters {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .filter-group label {
+      color: #64748b;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .filter-group select {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: #1a1a2e;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 150px;
+    }
+    .filter-count {
+      margin-left: auto;
+      color: #64748b;
+      font-size: 14px;
+    }
+    .filter-count strong {
+      color: #1a1a2e;
+    }
+    .process-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .process-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .process-card.priority-high {
+      border-left: 4px solid #e94560;
+    }
+    .process-card.priority-medium {
+      border-left: 4px solid #f9a825;
+    }
+    .process-card.priority-low {
+      border-left: 4px solid #4ecca3;
+    }
+    .rank-badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 8px 16px;
+      border-radius: 0 0 12px 0;
+      font-weight: 800;
+      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+      color: #fff;
+    }
+    .priority-high .rank-badge { background: #e94560; }
+    .priority-medium .rank-badge { background: #f9a825; color: #1a1a2e; }
+    .priority-low .rank-badge { background: #4ecca3; color: #1a1a2e; }
+    .score-circle {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-inner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      font-family: 'Space Mono', monospace;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .process-content {
+      margin-top: 24px;
+      padding-right: 80px;
+    }
+    .process-title {
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .process-desc {
+      color: #64748b;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .quick-stats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .quick-stat-label {
+      color: #94a3b8;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .quick-stat-value {
+      color: #1a1a2e;
+      font-weight: 600;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-realizovatelnost-vysoka { background: #d1fae5; color: #065f46; }
+    .badge-realizovatelnost-stredna { background: #fef3c7; color: #92400e; }
+    .badge-realizovatelnost-nizka { background: #fee2e2; color: #991b1b; }
+    .badge-realizovatelnost-zistuje { background: #e2e8f0; color: #475569; }
+    .badge-api {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #4ecca3;
+    }
+    .badge-pain {
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 11px;
+      padding: 4px 10px;
+    }
+    .expanded-details {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #e2e8f0;
+      display: none;
+    }
+    .expanded-details.show {
+      display: block;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 600px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .detail-section h4 {
+      margin-bottom: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .detail-section p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #475569;
+    }
+    .detail-section.solution h4 { color: #059669; }
+    .detail-section.risk h4 { color: #dc2626; }
+    .detail-section.api h4 { color: #d97706; }
+    .detail-section.tools h4 { color: #64748b; }
+    .tool-badge {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: inline-block;
+      margin: 2px;
+    }
+    .expand-indicator {
+      text-align: center;
+      margin-top: 16px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      padding: 24px;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Process Automation <span>Dashboard</span></h1>
+    <p class="subtitle">Prioritizácia procesov na automatizáciu • Automation Score = Čas × Frekvencia × Opakovateľnosť × Pain</p>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Zoradiť podľa</label>
+        <select id="sortBy" onchange="renderProcesses()">
+          <option value="score">🎯 Automation Score</option>
+          <option value="time">⏱ Čas (najdlhší)</option>
+          <option value="frequency">🔄 Frekvencia (najčastejší)</option>
+          <option value="repeatability">📋 Opakovateľnosť</option>
+          <option value="pain">😤 Pain Score</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Tiss API</label>
+        <select id="filterApi" onchange="renderProcesses()">
+          <option value="all">Všetky</option>
+          <option value="yes">✓ S API podporou</option>
+          <option value="no">✗ Bez API</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Realizovateľnosť</label>
+        <select id="filterRealizovatelnost" onchange="renderProcesses()">
+          <option value="all">Všetky</option>
+          <option value="vysoká">🟢 Vysoká</option>
+          <option value="stredná">🟡 Stredná</option>
+          <option value="nízka">🔴 Nízka</option>
+        </select>
+      </div>
+      <div class="filter-count">
+        Zobrazených: <strong id="displayCount">0</strong> / <span id="totalCount">0</span>
+      </div>
+    </div>
+
+    <div id="processList"></div>
+
+    <div class="footer">
+      <p>Automation Score = (Čas/10) × Frekvencia × (Opakovateľnosť/100) × Pain × API bonus(1.5x)</p>
+      <p style="margin-top: 8px;">🔴 Score 80+ = Vysoká priorita • 🟡 40-79 = Stredná • 🟢 Pod 40 = Nižšia</p>
+    </div>
+  </div>
+
+  <script>
+    const processes = [
+      {
+        id: 1,
+        nazov: "Príjem tovaru na sklad",
+        zodpovedny: "Jolo",
+        popis: "Digitalizácia faktúry, dodacieho listu a import do Tiss",
+        frekvencia: "Párkrát do týždňa",
+        frekvencia_score: 3,
+        cas_min: 90,
+        cas_label: "90+ min",
+        opakovatelnost: 40,
+        nastroje: ["Tiss", "Gmail", "Papier", "PDF"],
+        pain_points: ["Stres", "Nuda", "Chybovosť", "Zdržanie zákazníka", "Zdržanie tímu"],
+        pain_score: 5,
+        api_support: true,
+        api_detail: "purchaseNew, purchaseEdit",
+        riesenie: "PDF → Claude parsuje → n8n → Tiss API",
+        riziko_zlyhania: "Chyby v sklade, e-shop nesedí",
+        realizovatelnost: "vysoká"
+      },
+      {
+        id: 2,
+        nazov: "Denné a týždenné metriky",
+        zodpovedny: "Kata",
+        popis: "Report za predchádzajúci deň - rezervácie, tržby, produkty/služby",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 20,
+        cas_label: "10-30 min",
+        opakovatelnost: 97,
+        nastroje: ["Tiss", "Slack", "Google Sheets"],
+        pain_points: ["Nuda", "Chybovosť", "Zdržanie tímu"],
+        pain_score: 3,
+        api_support: true,
+        api_detail: "orderSearch, productSearch, getReceipt",
+        riesenie: "Tiss API → n8n → Google Sheets → Slack notifikácia",
+        riziko_zlyhania: "Zlé rozhodnutia na základe nepresných dát",
+        realizovatelnost: "vysoká"
+      },
+      {
+        id: 3,
+        nazov: "Objednávky skiel",
+        zodpovedny: "Naty",
+        popis: "Podľa zákazky spísať mail, doplniť priemer skla, odoslať do Essilor",
+        frekvencia: "Viackrát denne",
+        frekvencia_score: 7,
+        cas_min: 60,
+        cas_label: "~1 hodina denne",
+        opakovatelnost: 80,
+        nastroje: ["Tiss", "Slack", "Gmail", "Papier"],
+        pain_points: ["Stres", "Chybovosť", "Zdržanie tímu"],
+        pain_score: 3,
+        api_support: true,
+        api_detail: "orderSearch (čítanie zákaziek)",
+        riesenie: "Tiss API → Claude vytvorí draft → Gmail schválenie",
+        riziko_zlyhania: "Chybná objednávka, zvýšené náklady",
+        realizovatelnost: "vysoká"
+      },
+      {
+        id: 4,
+        nazov: "Automatizované metriky Tiss",
+        zodpovedny: "Jolo",
+        popis: "Export dát z Tiss do Google Sheets - priemerovanie, forecast, vizualizácie",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 20,
+        cas_label: "10-30 min",
+        opakovatelnost: 80,
+        nastroje: ["Tiss", "Google Sheets"],
+        pain_points: ["Nuda"],
+        pain_score: 1,
+        api_support: true,
+        api_detail: "Všetky Search endpointy",
+        riesenie: "Tiss API → n8n scheduler → Google Sheets",
+        riziko_zlyhania: "Nepresné dáta pre rozhodovanie",
+        realizovatelnost: "vysoká"
+      },
+      {
+        id: 5,
+        nazov: "Pripomínacie SMS zákazníkom",
+        zodpovedny: "Naty",
+        popis: "Volanie zákazníkom s odloženými rámami - nahradiť SMS",
+        frekvencia: "Párkrát do týždňa",
+        frekvencia_score: 3,
+        cas_min: 20,
+        cas_label: "10-30 min",
+        opakovatelnost: 97,
+        nastroje: ["Tiss"],
+        pain_points: ["Zdržanie tímu"],
+        pain_score: 1,
+        api_support: false,
+        api_detail: "SMS nie je v API - potrebný externý gateway",
+        riesenie: "Tiss API (clientSearch) → n8n → Twilio/MessageBird",
+        riziko_zlyhania: "Rámy rezervované dlhšie ako mali",
+        realizovatelnost: "stredná"
+      },
+      {
+        id: 6,
+        nazov: "Cash forecast",
+        zodpovedny: "Jolo",
+        popis: "Zostatok na účte, neuhradené faktúry, predpokladané kredity",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 7,
+        cas_label: "5-10 min",
+        opakovatelnost: 80,
+        nastroje: ["Google Sheets", "Internetbanking"],
+        pain_points: ["Nuda"],
+        pain_score: 1,
+        api_support: false,
+        api_detail: "Závisí od Tatrabanka API",
+        riesenie: "Tatrabanka API → n8n → Google Sheets výpočet",
+        riziko_zlyhania: "Míňanie viac ako reálne máme",
+        realizovatelnost: "stredná"
+      },
+      {
+        id: 7,
+        nazov: "Kontrola Essilor faktúr",
+        zodpovedny: "Naty",
+        popis: "Porovnanie cien s nákupným cenníkom, zohľadnenie výnimiek",
+        frekvencia: "2x mesačne",
+        frekvencia_score: 0.5,
+        cas_min: 75,
+        cas_label: "60-90 min",
+        opakovatelnost: 80,
+        nastroje: ["Tiss", "Papier", "PDF"],
+        pain_points: ["Nuda", "Zdržanie tímu"],
+        pain_score: 2,
+        api_support: true,
+        api_detail: "getProduct (cenník), purchaseSearch",
+        riesenie: "PDF faktúra + Tiss cenník → Claude porovná → Alert",
+        riziko_zlyhania: "Neodhalené chyby, platíme viac",
+        realizovatelnost: "stredná"
+      },
+      {
+        id: 8,
+        nazov: "Termíny - správa",
+        zodpovedny: "Pyty",
+        popis: "Pridávanie X, menenie pracovísk, rušenie termínov",
+        frekvencia: "Viackrát denne",
+        frekvencia_score: 7,
+        cas_min: 20,
+        cas_label: "10-30 min",
+        opakovatelnost: 80,
+        nastroje: ["Tiss", "Gmail"],
+        pain_points: ["Stres", "Nuda", "Zdržanie tímu"],
+        pain_score: 3,
+        api_support: true,
+        api_detail: "eventNew, eventRemove, eventSearch",
+        riesenie: "Pravidlá → n8n → Tiss API eventNew/Remove",
+        riziko_zlyhania: "Termín bez dostatku kolegov",
+        realizovatelnost: "stredná"
+      },
+      {
+        id: 9,
+        nazov: "Repetitívne maily",
+        zodpovedny: "Pyty",
+        popis: "Zrušená rezervácia, zálohové FA, riadne FA",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 20,
+        cas_label: "10-30 min",
+        opakovatelnost: 80,
+        nastroje: ["Gmail"],
+        pain_points: ["Zdržanie zákazníka"],
+        pain_score: 1,
+        api_support: true,
+        api_detail: "Gmail API + Claude",
+        riesenie: "Trigger → Claude draft → Gmail schválenie",
+        riziko_zlyhania: "Zákazník dostane cudzie údaje",
+        realizovatelnost: "vysoká"
+      },
+      {
+        id: 10,
+        nazov: "Prepisovanie SMS textu",
+        zodpovedny: "Pyty",
+        popis: "Prepisovanie 'Vážený zákazník' na 'Milý/Milá' + meno",
+        frekvencia: "Viackrát denne",
+        frekvencia_score: 7,
+        cas_min: 2,
+        cas_label: "Mikroúloha",
+        opakovatelnost: 97,
+        nastroje: ["Tiss"],
+        pain_points: ["Nuda", "Zdržanie tímu"],
+        pain_score: 2,
+        api_support: false,
+        api_detail: "SMS šablóny nie sú v API",
+        riesenie: "Požiadavka na Tiss - úprava šablóny",
+        riziko_zlyhania: "Zlé meno v SMS",
+        realizovatelnost: "nízka"
+      },
+      {
+        id: 11,
+        nazov: "Ranné zapínanie svetiel",
+        zodpovedny: "Pyty",
+        popis: "Zapnutie svetiel cez web o 08:50",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 7,
+        cas_label: "5-10 min",
+        opakovatelnost: 97,
+        nastroje: ["Web"],
+        pain_points: [],
+        pain_score: 0,
+        api_support: false,
+        api_detail: "Závisí od smart home systému",
+        riesenie: "n8n scheduler → HTTP request / Home Assistant",
+        riziko_zlyhania: "Svetlá sa nezapnú - ručne zapnúť",
+        realizovatelnost: "zisťuje sa"
+      },
+      {
+        id: 12,
+        nazov: "Kartičky ALCON",
+        zodpovedny: "Verča",
+        popis: "Evidencia nároku na 4./5. balenie KŠ zdarma, kvartálne odovzdávanie",
+        frekvencia: "Každý deň",
+        frekvencia_score: 5,
+        cas_min: 45,
+        cas_label: "30-60 min",
+        opakovatelnost: 80,
+        nastroje: ["Tiss", "Papier"],
+        pain_points: ["Chybovosť", "Zdržanie tímu"],
+        pain_score: 2,
+        api_support: true,
+        api_detail: "clientSearch, orderSearch",
+        riesenie: "Tiss API tracking → automatické upozornenia",
+        riziko_zlyhania: "Prepadnutie nároku na dobropis",
+        realizovatelnost: "stredná"
+      },
+      {
+        id: 13,
+        nazov: "Nahrávanie rámov na web",
+        zodpovedny: "Lucia",
+        popis: "Fotky, pattern, info o značke, rozmery, zaradenie na web",
+        frekvencia: "Nárazovo",
+        frekvencia_score: 0.5,
+        cas_min: 600,
+        cas_label: "Desiatky hodín",
+        opakovatelnost: 40,
+        nastroje: ["Tiss", "Google Sheets"],
+        pain_points: ["Zdržanie tímu"],
+        pain_score: 1,
+        api_support: true,
+        api_detail: "productEdit, productNew",
+        riesenie: "Google Sheets šablóna → n8n → Tiss API bulk import",
+        riziko_zlyhania: "Chybné dáta na webe",
+        realizovatelnost: "stredná"
+      }
+    ];
+
+    function calculateAutomationScore(process) {
+      const timeWeight = Math.min(process.cas_min / 10, 10);
+      const freqWeight = process.frekvencia_score;
+      const repeatWeight = process.opakovatelnost / 100;
+      const painWeight = Math.max(process.pain_score, 0.5);
+      const apiBonus = process.api_support ? 1.5 : 1;
+      return Math.round(timeWeight * freqWeight * repeatWeight * painWeight * apiBonus * 10);
+    }
+
+    function getPriorityClass(score) {
+      if (score >= 80) return 'priority-high';
+      if (score >= 40) return 'priority-medium';
+      return 'priority-low';
+    }
+
+    function getPriorityColor(score) {
+      if (score >= 80) return '#e94560';
+      if (score >= 40) return '#f9a825';
+      return '#4ecca3';
+    }
+
+    function getRealizovatelnostClass(r) {
+      const map = {
+        'vysoká': 'badge-realizovatelnost-vysoka',
+        'stredná': 'badge-realizovatelnost-stredna',
+        'nízka': 'badge-realizovatelnost-nizka',
+        'zisťuje sa': 'badge-realizovatelnost-zistuje'
+      };
+      return map[r] || 'badge-realizovatelnost-zistuje';
+    }
+
+    function renderStats() {
+      const scores = processes.map(calculateAutomationScore);
+      const highPriority = scores.filter(s => s >= 80).length;
+      const mediumPriority = scores.filter(s => s >= 40 && s < 80).length;
+      const apiSupported = processes.filter(p => p.api_support).length;
+      const totalTime = processes.reduce((sum, p) => sum + (p.cas_min * p.frekvencia_score), 0);
+
+      const stats = [
+        { label: 'Vysoká priorita', value: highPriority, color: '#e94560', icon: '🔥' },
+        { label: 'Stredná priorita', value: mediumPriority, color: '#f9a825', icon: '⚡' },
+        { label: 'S Tiss API', value: apiSupported, color: '#4ecca3', icon: '✓' },
+        { label: 'Týždenný čas', value: Math.round(totalTime / 60) + 'h', color: '#9d4edd', icon: '⏱' }
+      ];
+
+      document.getElementById('statsGrid').innerHTML = stats.map(stat => `
+        <div class="stat-card" style="border-top: 3px solid ${stat.color}">
+          <div class="stat-icon">${stat.icon}</div>
+          <div class="stat-value" style="color: ${stat.color}">${stat.value}</div>
+          <div class="stat-label">${stat.label}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('totalCount').textContent = processes.length;
+    }
+
+    function toggleExpand(id) {
+      const details = document.getElementById('details-' + id);
+      const allDetails = document.querySelectorAll('.expanded-details');
+      allDetails.forEach(d => {
+        if (d.id !== 'details-' + id) d.classList.remove('show');
+      });
+      details.classList.toggle('show');
+    }
+
+    function renderProcesses() {
+      const sortBy = document.getElementById('sortBy').value;
+      const filterApi = document.getElementById('filterApi').value;
+      const filterRealizovatelnost = document.getElementById('filterRealizovatelnost').value;
+
+      let filtered = [...processes];
+
+      if (filterApi === 'yes') filtered = filtered.filter(p => p.api_support);
+      if (filterApi === 'no') filtered = filtered.filter(p => !p.api_support);
+      if (filterRealizovatelnost !== 'all') {
+        filtered = filtered.filter(p => p.realizovatelnost === filterRealizovatelnost);
+      }
+
+      filtered.sort((a, b) => {
+        switch (sortBy) {
+          case 'score': return calculateAutomationScore(b) - calculateAutomationScore(a);
+          case 'time': return b.cas_min - a.cas_min;
+          case 'frequency': return b.frekvencia_score - a.frekvencia_score;
+          case 'repeatability': return b.opakovatelnost - a.opakovatelnost;
+          case 'pain': return b.pain_score - a.pain_score;
+          default: return 0;
+        }
+      });
+
+      document.getElementById('displayCount').textContent = filtered.length;
+
+      document.getElementById('processList').innerHTML = filtered.map((process, index) => {
+        const score = calculateAutomationScore(process);
+        const priorityClass = getPriorityClass(score);
+        const priorityColor = getPriorityColor(score);
+
+        return `
+          <div class="process-card ${priorityClass}" onclick="toggleExpand(${process.id})">
+            <div class="rank-badge">#${index + 1}</div>
+            <div class="score-circle" style="background: conic-gradient(${priorityColor} ${Math.min(score, 100)}%, #e2e8f0 ${Math.min(score, 100)}%)">
+              <div class="score-inner" style="color: ${priorityColor}">${score}</div>
+            </div>
+            <div class="process-content">
+              <h3 class="process-title">${process.nazov}</h3>
+              <p class="process-desc">${process.popis}</p>
+              <div class="quick-stats">
+                <div>
+                  <span class="quick-stat-label">Čas</span>
+                  <div class="quick-stat-value" style="font-family: 'Space Mono', monospace">${process.cas_label}</div>
+                </div>
+                <div>
+                  <span class="quick-stat-label">Frekvencia</span>
+                  <div class="quick-stat-value">${process.frekvencia}</div>
+                </div>
+                <div>
+                  <span class="quick-stat-label">Opakovateľnosť</span>
+                  <div class="quick-stat-value" style="font-family: 'Space Mono', monospace">${process.opakovatelnost}%</div>
+                </div>
+                <div>
+                  <span class="quick-stat-label">Zodpovedný</span>
+                  <div class="quick-stat-value">${process.zodpovedny}</div>
+                </div>
+              </div>
+              <div class="badges">
+                <span class="badge ${getRealizovatelnostClass(process.realizovatelnost)}">${process.realizovatelnost}</span>
+                ${process.api_support ? '<span class="badge badge-api">✓ Tiss API</span>' : ''}
+                ${process.pain_points.map(p => `<span class="badge badge-pain">${p}</span>`).join('')}
+              </div>
+            </div>
+            <div class="expanded-details" id="details-${process.id}">
+              <div class="details-grid">
+                <div class="detail-section solution">
+                  <h4>Navrhované riešenie</h4>
+                  <p>${process.riesenie}</p>
+                </div>
+                <div class="detail-section risk">
+                  <h4>Riziko pri zlyhaní</h4>
+                  <p>${process.riziko_zlyhania}</p>
+                </div>
+              </div>
+              <div class="detail-section api" style="margin-top: 16px">
+                <h4>API podpora</h4>
+                <p style="font-family: 'Space Mono', monospace">${process.api_detail}</p>
+              </div>
+              <div class="detail-section tools" style="margin-top: 16px">
+                <h4>Používané nástroje</h4>
+                <div>${process.nastroje.map(t => `<span class="tool-badge">${t}</span>`).join('')}</div>
+              </div>
+            </div>
+            <div class="expand-indicator">▼ Klikni pre detail</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize
+    renderStats();
+    renderProcesses();
+  </script>
+</body>
+</html>
